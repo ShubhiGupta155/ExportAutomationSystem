@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Email Generator</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-9">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white">
+
+                    <h3>
+                        <i class="bi bi-stars"></i>
+                        AI Email Generator
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <form action="/generate_ai_email" method="POST">
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+                                Describe the Email
+                            </label>
+
+                            <textarea
+                                    class="form-control"
+                                    rows="5"
+                                    name="prompt"
+                                    placeholder="Example: Write a professional email introducing our textile export company to buyers in Germany."
+                                    required>{{ prompt }}</textarea>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+
+                            <i class="bi bi-magic"></i>
+
+                            Generate with AI
+
+                        </button>
+
+                    </form>
+
+                    <hr>
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-bold">
+                            Generated Subject
+                        </label>
+
+                        <input
+                                type="text"
+                                class="form-control"
+                                value="{{ subject }}"
+                                readonly>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-bold">
+                            Generated Email
+                        </label>
+
+                        <textarea
+                                class="form-control"
+                                rows="12"
+                                readonly>{{ body }}</textarea>
+
+                    </div>
+
+                    <a href="/" class="btn btn-success">
+
+                        <i class="bi bi-house"></i>
+
+                        Dashboard
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

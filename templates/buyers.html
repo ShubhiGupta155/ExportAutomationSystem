@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Buyer Management | Export Automation System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body class="bg-light">
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="bi bi-globe2"></i>
+            Export Automation System
+        </a>
+
+        <div class="d-flex gap-2">
+
+            <a href="/" class="btn btn-light btn-sm">
+                <i class="bi bi-house-fill"></i>
+                Dashboard
+            </a>
+
+            <a href="/add_buyer" class="btn btn-warning btn-sm">
+                <i class="bi bi-person-plus-fill"></i>
+                Add Buyer
+            </a>
+
+            <a href="/import_buyers" class="btn btn-success btn-sm">
+                <i class="bi bi-upload"></i>
+                Import CSV
+            </a>
+
+            <a href="/export_buyers" class="btn btn-info btn-sm text-white">
+                <i class="bi bi-download"></i>
+                Export CSV
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ================= FLASH MESSAGES ================= -->
+
+<div class="container mt-3">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow">
+
+                    <strong>{{ message }}</strong>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+</div>
+
+<!-- ================= PAGE CONTENT ================= -->
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold">
+            <i class="bi bi-people-fill"></i>
+            Buyer Management
+        </h2>
+
+        <p class="text-muted">
+            Search, manage, import and export buyer information.
+        </p>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <form method="GET"
+          action="/buyers"
+          class="mb-4">
+
+        <div class="input-group">
+
+            <span class="input-group-text">
+                <i class="bi bi-search"></i>
+            </span>
+
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Search company, contact, email or country..."
+                value="{{ search if search else '' }}">
+
+            <button class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="/buyers"
+               class="btn btn-secondary">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- BULK EMAIL FORM -->
+
+    <form method="POST" action="{{ url_for('bulk_email') }}">
+
+        <div class="mb-3">
+
+            <button
+                type="submit"
+                class="btn btn-success">
+
+                <i class="bi bi-envelope-fill"></i>
+
+                Send Bulk Email
+
+            </button>
+
+        </div>
+
+        <!-- BUYERS TABLE -->
+
+        <div class="card shadow">
+
+            <div class="card-header bg-primary text-white">
+
+                <h5 class="mb-0">
+
+                    <i class="bi bi-list-ul"></i>
+
+                    Buyers List
+
+                </h5>
+
+            </div>
+
+            <div class="card-body p-0">
+
+                {% if buyers %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover table-striped table-bordered align-middle mb-0">
+
+                        <thead class="table-dark">
+
+                        <tr>
+
+                            <th width="40">
+                                <input
+                                    type="checkbox"
+                                    id="selectAll">
+                            </th>
+
+                            <th>ID</th>
+                            <th>Company</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Country</th>
+                            <th width="240">Actions</th>
+
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        {% for buyer in buyers %}
+
+                        <tr>
+
+                            <td>
+
+                                <input
+                                    type="checkbox"
+                                    class="buyer-checkbox"
+                                    name="buyer_ids"
+                                    value="{{ buyer.id }}">
+
+                            </td>
+
+                            <td>{{ buyer.id }}</td>
+
+                            <td>{{ buyer.company_name }}</td>
+
+                            <td>{{ buyer.contact_person }}</td>
+
+                            <td>{{ buyer.email }}</td>
+
+                            <td>{{ buyer.country }}</td>
+
+                            <td>
+
+                                <a href="/edit_buyer/{{ buyer.id }}"
+                                   class="btn btn-success btn-sm">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                    Edit
+
+                                </a>
+
+                                <a href="/delete_buyer/{{ buyer.id }}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Are you sure you want to delete this buyer?');">
+
+                                    <i class="bi bi-trash-fill"></i>
+
+                                    Delete
+
+                                </a>
+
+                                <a href="{{ url_for('send_email', email=buyer.email) }}"
+                                   class="btn btn-primary btn-sm">
+
+                                    <i class="bi bi-envelope-fill"></i>
+
+                                    Email
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="text-center p-5">
+
+                    <i class="bi bi-inbox display-1 text-secondary"></i>
+
+                    <h3 class="mt-3">
+                        No Buyers Found
+                    </h3>
+
+                    <p class="text-muted">
+                        Start by adding your first buyer or import a CSV file.
+                    </p>
+
+                    <div class="mt-4">
+
+                        <a href="/add_buyer"
+                           class="btn btn-primary me-2">
+
+                            <i class="bi bi-person-plus-fill"></i>
+
+                            Add Buyer
+
+                        </a>
+
+                        <a href="/import_buyers"
+                           class="btn btn-success">
+
+                            <i class="bi bi-upload"></i>
+
+                            Import CSV
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+document.getElementById("selectAll").addEventListener("change", function(){
+
+    let checkboxes = document.querySelectorAll(".buyer-checkbox");
+
+    checkboxes.forEach(cb => cb.checked = this.checked);
+
+});
+
+</script>
+
+</body>
+
+</html>

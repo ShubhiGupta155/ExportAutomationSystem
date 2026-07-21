@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Email | Export Automation System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0">
+
+                <div class="card-header bg-primary text-white">
+
+                    <h3 class="mb-0">
+
+                        <i class="bi bi-envelope-paper-fill"></i>
+
+                        Send Bulk Email
+
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="alert alert-info">
+
+                        <h5 class="mb-2">
+
+                            <i class="bi bi-people-fill"></i>
+
+                            Selected Buyers:
+                            <strong>{{ buyers|length }}</strong>
+
+                        </h5>
+
+                        <small>
+                            The email below will be sent individually to every selected buyer.
+                        </small>
+
+                    </div>
+
+                    <!-- Bulk Email Form -->
+
+                    <form action="/send_bulk_email" method="POST">
+
+                        {% for buyer in buyers %}
+
+                        <input
+                            type="hidden"
+                            name="emails"
+                            value="{{ buyer.email }}">
+
+                        {% endfor %}
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+
+                                Email Subject
+
+                            </label>
+
+                            <input
+                                type="text"
+                                name="subject"
+                                class="form-control"
+                                placeholder="Enter email subject"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+
+                                Email Message
+
+                            </label>
+
+                            <textarea
+                                name="body"
+                                rows="10"
+                                class="form-control"
+                                placeholder="Write your email here..."
+                                required></textarea>
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-success">
+
+                                <i class="bi bi-send-fill"></i>
+
+                                Send Emails
+
+                            </button>
+
+                            <a
+                                href="/buyers"
+                                class="btn btn-secondary">
+
+                                <i class="bi bi-arrow-left"></i>
+
+                                Back
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
